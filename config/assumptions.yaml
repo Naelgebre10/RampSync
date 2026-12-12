@@ -1,0 +1,25 @@
+assumptions:
+  - {id: A1,   name: unload_time,                  unit: min,     low: 8,   likely: 14,  high: 28}
+  - {id: A2,   name: drive_remote_inbound,         unit: min,     low: 8,   likely: 14,  high: 25}
+  - {id: A3,   name: drive_contact_inbound,        unit: min,     low: 3,   likely: 6,   high: 12}
+  - {id: A4,   name: sort_or_handover,             unit: min,     low: 3,   likely: 9,   high: 22}
+  - {id: A5a,  name: out_ride_contact,             unit: min,     low: 3,   likely: 5,   high: 9}
+  - {id: A5b,  name: out_ride_remote,              unit: min,     low: 10,  likely: 15,  high: 25}
+  - {id: A5c,  name: load_outbound,                unit: min,     low: 5,   likely: 8,   high: 14}
+  - {id: A6,   name: door_close_lead,              unit: min,     low: 10,  likely: 15,  high: 20}
+  - {id: A7,   name: inbound_flights_per_wave,     unit: flights, low: 4,   likely: 6,   high: 8}
+  - {id: A8,   name: outbound_flights_per_wave,    unit: flights, low: 4,   likely: 5,   high: 7}
+  - {id: A9,   name: transfer_bags_per_inbound,    unit: bags,    low: 20,  likely: 50,  high: 110}
+  - {id: A10,  name: inbound_remote_stand_share,   unit: percent, low: 30,  likely: 45,  high: 60}
+  - {id: A11,  name: inbound_arrival_delay,        unit: min,     low: -5,  likely: 4,   high: 35}
+  - {id: A12,  name: outbound_departure_delay,     unit: min,     low: -3,  likely: 3,   high: 25}
+  - {id: A13,  name: scheduled_connection_time,    unit: min,     low: 40,  likely: 70,  high: 120}
+  - {id: A14,  name: pax_no_show,                  unit: percent, low: 1,   likely: 2,   high: 5}
+  - {id: A15,  name: pax_rebooked,                 unit: percent, low: 1,   likely: 3,   high: 12}
+  - {id: A16,  name: unload_scan_coverage,         unit: percent, low: 65,  likely: 82,  high: 95}
+  - {id: A17,  name: message_lag,                  unit: min,     low: 1,   likely: 4,   high: 12}
+  - {id: A18,  name: rush_vans_available,          unit: units,   low: 2,   likely: 3,   high: 5}
+  - {id: A19,  name: rush_minutes_saved,           unit: min,     low: 5,   likely: 9,   high: 15}
+  - {id: A20,  name: cost_missed_bag,              unit: usd,     low: 150, likely: 260, high: 450}
+  - {id: A21,  name: cost_rush_mission,            unit: usd,     low: 15,  likely: 25,  high: 45}
+  - {id: A22,  name: rush_success_chance,          unit: percent, low: 45,  likely: 70,  high: 90}
