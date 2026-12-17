@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RampSync - Connection Control Tower</title>
+<style>
+:root{--page:#f3f7f4;--card:#fff;--ink:#18271f;--mut:#59695f;--faint:#8a998f;--line:#d9e4dc;--rule:#b9cdbf;--green:#0a7a3d;--dark:#064a26;--tint:#eaf4ed;--gold:#f2b705;--red:#c62833;--amber:#9a6200;--serif:Georgia,"Times New Roman",serif;--mono:ui-monospace,"Cascadia Mono",Consolas,monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums}
+.stripe{height:5px;background:linear-gradient(90deg,#078930 0 33.34%,#fcdd09 33.34% 66.67%,#da121a 66.67%)}
+.top{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.top .in{max-width:1240px;margin:0 auto;padding:10px clamp(14px,3vw,32px);display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{height:52px;width:auto;display:block}
+.vr{width:1px;height:34px;background:var(--line)}
+.wm{font:700 15px var(--serif);letter-spacing:.08em;color:#075b2a}
+.app b{display:block;font-size:19px;letter-spacing:-.01em}
+.app span{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+.top .r{margin-left:auto;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.date{font-size:12px;color:var(--mut);text-align:right;line-height:1.25}
+.date b{display:block;color:var(--ink);font-size:13px}
+.live{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--green)}
+.live i{width:9px;height:9px;border-radius:50%;background:var(--green);animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.25}}
+#clock{display:flex;align-items:center}
+.tile{position:relative;display:inline-grid;place-items:center;width:21px;height:30px;margin-left:2px;background:var(--dark);color:#fff;font:700 17px/1 var(--mono);border-radius:3px}
+.tile:after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.55)}
+.colon{margin:0 1px 0 3px;font-weight:700;color:var(--dark)}
+.hero{background:#fff;border-bottom:1px solid var(--line);position:relative;overflow:hidden}
+.hero .in{max-width:1240px;margin:0 auto;padding:34px clamp(14px,3vw,32px) 30px;position:relative;z-index:1}
+.swoosh{position:absolute;right:-40px;bottom:-30px;width:min(640px,70vw);height:auto;opacity:.2}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--green);margin:0 0 8px}
+h1{font:700 clamp(30px,4.4vw,48px)/1.08 var(--serif);letter-spacing:-.01em;margin:0 0 12px;max-width:740px}
+h1 em{color:var(--green);font-style:italic}
+.lead{max-width:640px;color:var(--mut);font-size:16px;margin:0}
+main{max-width:1240px;margin:0 auto;padding:26px clamp(14px,3vw,32px) 56px}
+.sec{margin-bottom:30px}
+.sech{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:0 0 12px}
+.sech h2{font:700 23px/1.2 var(--serif);margin:0}
+.sech p{margin:0;color:var(--mut);font-size:13px}
+.board{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border:1px solid var(--line);border-top:3px solid var(--green);border-radius:4px}
+.fig{padding:16px 20px;border-left:1px solid var(--line)}
+.fig:first-child{border-left:0}
+.fig .n{font:700 34px/1.1 var(--serif)}
+.fig .l{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin-top:5px;font-weight:600}
+.fig .s{font-size:12px;color:var(--faint);margin-top:2px}
+.panels{display:grid;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:16px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:4px;padding:16px 18px}
+.panel h3{margin:0 0 12px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--green)}
+.donutrow{display:flex;align-items:center;gap:18px}
+.donut{--p:0;flex:none;width:112px;height:112px;border-radius:50%;background:conic-gradient(var(--green) calc(var(--p)*1%),#e3ece6 0);display:grid;place-items:center;position:relative}
+.donut:before{content:"";position:absolute;inset:13px;border-radius:50%;background:#fff}
+.donut b{position:relative;font:700 25px var(--serif)}
+.cap{font-size:13px;color:var(--mut)}
+.cap b{color:var(--ink)}
+.hb{display:grid;grid-template-columns:118px 1fr 26px;gap:10px;align-items:center;font-size:13px;margin:9px 0}
+.hb .t{height:10px;background:#e6eee8;border-radius:2px;overflow:hidden}
+.hb .t i{display:block;height:100%;background:var(--green)}
+.hb b{text-align:right}
+.rk{display:grid;grid-template-columns:22px 1fr auto;gap:2px 10px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:13px}
+.rk:first-of-type{border-top:0}
+.rk .no{font:700 12px var(--mono);color:var(--faint)}
+.rk .m{font-weight:700}
+.rk .bar{grid-column:2/4;height:4px;background:#e6eee8}
+.rk .bar i{display:block;height:100%;background:var(--dark)}
+.health{margin-top:16px;background:#fff;border:1px solid var(--line);border-radius:4px;padding:16px 18px}
+.stack{display:flex;height:14px;border-radius:2px;overflow:hidden;background:#e6eee8;margin:10px 0 8px}
+.stack i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:13px;color:var(--mut)}
+.legend i{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:2px;vertical-align:-1px}
+.legend b{color:var(--ink)}
+.layout{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1060px){.layout{grid-template-columns:minmax(0,1fr) 270px}.side{position:sticky;top:90px;align-self:start}}
+.controls{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;margin-bottom:14px}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);font-weight:700}
+select{appearance:none;-webkit-appearance:none;font:inherit;font-size:15px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23586a5e' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 11px center;border:1px solid var(--rule);border-radius:3px;padding:9px 32px 9px 12px;min-width:130px}
+.swap{width:40px;height:40px;border:1px solid var(--rule);background:#fff;border-radius:3px;display:grid;place-items:center;cursor:pointer;color:var(--ink)}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:3px;overflow:hidden;margin-left:auto;background:#fff}
+.seg button{font:inherit;font-weight:600;font-size:13px;color:var(--mut);background:#fff;border:0;border-left:1px solid var(--rule);padding:9px 16px;cursor:pointer}
+.seg button:first-child{border-left:0}
+.seg button.on{background:var(--green);color:#fff}
+.attn{background:#fff;border:1px solid var(--line);border-left:4px solid var(--red);padding:10px 14px;margin-bottom:18px;font-size:14px}
+.attn.warn{border-left-color:var(--gold)}.attn.ok{border-left-color:var(--green)}
+.attn a{color:var(--ink);font-weight:600;margin-left:14px;white-space:nowrap;text-decoration:underline;text-decoration-color:var(--faint)}
+.pass{display:grid;grid-template-columns:minmax(0,1fr) 176px;background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:24px;box-shadow:0 2px 12px rgba(6,74,38,.08);position:relative}
+.reveal{animation:rise .5s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.main{padding:20px 24px;min-width:0}
+.ptop{display:flex;justify-content:space-between;gap:10px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);font-weight:600;margin-bottom:10px}
+.route{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.code{font:700 36px/1 var(--serif);letter-spacing:.02em}
+.code.hub{color:var(--green)}
+.arrow{display:flex;align-items:center;gap:4px;color:var(--faint)}
+.arrow:before,.arrow:after{content:"";width:18px;border-top:2px dotted #aebfb4}
+.scroll{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.tbl small{display:block;color:var(--mut);font-size:11px;font-weight:400}
+.tbl td.wrap{white-space:normal;min-width:120px}
+.tbl th{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);font-weight:700;text-align:left;padding:6px 8px 6px 0;border-bottom:2px solid var(--ink);white-space:nowrap}
+.tbl td{padding:8px 8px 8px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td:first-child{font-weight:700}
+.tbl .neg{color:var(--red);font-weight:700}
+.tbl .long{font-weight:700}
+.conn{border-top:1px solid var(--line);margin-top:18px;padding-top:16px}
+.chead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.chead h4{margin:0;font:700 19px var(--serif)}
+.chead .st{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
+.st-ok{color:var(--green)}.st-warn{color:var(--amber)}.st-bad{color:var(--red)}
+.chead p{flex-basis:100%;margin:2px 0 0;color:var(--mut);font-size:13px}
+.facts{display:flex;flex-wrap:wrap;margin:12px 0 2px}
+.facts div{padding-right:16px;margin-right:16px;border-right:1px solid var(--line);margin-bottom:6px}
+.facts div:last-child{border:0}
+.facts small{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.facts b{font-size:17px}
+.bud{position:relative;display:flex;height:34px;margin-top:30px;gap:2px}
+.bud .s{display:grid;place-items:center;font-size:11px;font-weight:700;border-radius:2px;white-space:nowrap;overflow:hidden;min-width:2px}
+.bud .sp{background:repeating-linear-gradient(135deg,#dbe8df 0 6px,#edf4ef 6px 12px);color:var(--mut)}
+.bud .ov{position:absolute;top:-2px;bottom:-2px;border:2px solid var(--red);background:repeating-linear-gradient(135deg,rgba(198,40,51,.22) 0 6px,rgba(198,40,51,.07) 6px 12px);pointer-events:none}
+.bud .dr{position:absolute;top:-9px;bottom:-9px;width:3px;background:var(--ink)}
+.bud .dr b{position:absolute;top:-17px;left:50%;transform:translateX(-50%);font-size:10px;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
+.axis{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--mut);margin-top:6px}
+.axis .r{color:var(--red);font-weight:700}
+.toggle{font:inherit;font-weight:700;font-size:13px;color:var(--green);background:none;border:0;padding:8px 0 4px;cursor:pointer;text-decoration:underline}
+.note{font-size:12px;color:var(--mut);margin-top:6px}
+.bagwrap{border-top:1px solid var(--line);margin-top:18px;padding-top:14px}
+.bagwrap h5{margin:0 0 10px;font-size:14px}
+.bags{display:grid;grid-template-columns:repeat(20,18px);gap:9px 6px}
+@media(max-width:600px){.bags{grid-template-columns:repeat(10,18px)}}
+.bag{width:18px;height:13px;border-radius:2px;background:currentColor;position:relative;margin-top:5px;color:var(--green)}
+.bag:before{content:"";position:absolute;left:5px;top:-5px;width:8px;height:5px;border:2px solid currentColor;border-bottom:0;border-radius:3px 3px 0 0}
+.bag.m1{color:var(--red)}.bag.m2{color:var(--gold)}
+.funnel{margin-top:14px;max-width:520px}
+.fn{display:grid;grid-template-columns:170px 1fr 44px;gap:10px;align-items:center;font-size:13px;margin:6px 0;color:var(--mut)}
+.fn .t{height:8px;background:#e6eee8}.fn .t i{display:block;height:100%;background:var(--green)}
+.fn b{color:var(--ink);text-align:right}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12px;color:var(--mut);margin-top:10px}
+.key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.stub{position:relative;border-left:2px dashed var(--rule);background:var(--tint);padding:22px 16px;display:flex;flex-direction:column;align-items:center;text-align:center;border-radius:0 10px 10px 0}
+.stub:before,.stub:after{content:"";position:absolute;left:-12px;width:22px;height:22px;border-radius:50%;background:var(--page)}
+.stub:before{top:-12px}.stub:after{bottom:-12px}
+.slab{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);font-weight:700}
+.big{font:700 46px/1.1 var(--serif);margin-top:4px}
+.sub{font-size:12px;color:var(--mut)}
+.verdict{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin:8px 0 0}
+.mid{font:700 22px var(--serif);margin-top:2px}
+.barcode{margin-top:auto;padding-top:18px;width:100%}
+.barcode i{display:block;height:38px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px 5px,transparent 5px 8px,var(--ink) 8px 11px,transparent 11px 13px,var(--ink) 13px 14px,transparent 14px 17px)}
+.barcode span{display:block;font:11px var(--mono);letter-spacing:.2em;color:var(--mut);margin-top:4px}
+@media(max-width:760px){.pass{grid-template-columns:1fr}.stub{border-left:0;border-top:2px dashed var(--rule);border-radius:0 0 10px 10px;flex-direction:row;flex-wrap:wrap;gap:6px 22px;justify-content:center;align-items:center}.stub:before{left:-12px;top:-12px}.stub:after{left:auto;right:-12px;top:-12px;bottom:auto}.barcode{display:none}.board{grid-template-columns:1fr 1fr}.fig:nth-child(3){border-left:0}.fig:nth-child(n+3){border-top:1px solid var(--line)}.panels{grid-template-columns:1fr}.fn{grid-template-columns:110px 1fr 40px}.vr{display:none}.seg{margin-left:0}}
+@media(max-width:980px){.panels{grid-template-columns:1fr}}
+.upd{display:grid;grid-template-columns:48px 1fr;gap:1px 10px;padding:9px 0;border-top:1px solid var(--line);font-size:13px}
+.upd:first-of-type{border-top:0}
+.upd .tm{font:600 12px var(--mono);color:var(--mut);padding-top:2px}
+.upd .x{grid-column:2;color:var(--mut);font-size:12px}
+.upd.new{animation:hl 2.4s}
+@keyframes hl{0%{background:#fff3b8}100%{background:transparent}}
+.empty{padding:30px;text-align:center;color:var(--mut);border:1px dashed var(--rule);background:#fff}
+.foot{border-top:1px solid var(--line);padding-top:16px;color:var(--mut);font-size:12.5px;max-width:900px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="stripe"></div>
+<header class="top"><div class="in">
+  <img class="logo" alt="Ethiopian Airlines" src="data:image/png;base64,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" onerror="this.hidden=true;document.getElementById('wm').hidden=false">
+  <div class="wm" id="wm" hidden>ETHIOPIAN AIRLINES</div>
+  <div class="vr"></div>
+  <div class="app"><b>RampSync</b><span>Connection Control Tower</span></div>
+  <div class="r">
+    <div class="date"><b id="date">&nbsp;</b>Addis Ababa time</div>
+    <div id="clock" aria-label="Current time in Addis Ababa"></div>
+    <div class="live"><i></i><span id="upd">Live</span></div>
+  </div>
+</div></header>
+
+<section class="hero">
+  <svg class="swoosh" viewBox="0 0 520 260" aria-hidden="true"><path d="M0 250C140 240 330 170 520 8 380 122 200 192 0 250Z" fill="#2f8f3f"/><path d="M0 262C150 262 340 202 520 58 390 160 210 232 0 262Z" fill="#f2b705"/><path d="M0 274C160 284 350 242 520 112 400 206 220 264 0 274Z" fill="#c62833"/></svg>
+  <div class="in">
+    <p class="eyebrow">Ethiopian Airlines Group &middot; Challenge 01</p>
+    <h1>Every connecting bag, <em>seen in time.</em></h1>
+    <p class="lead">How late are the flights, and which connections through Addis Ababa will the bags actually make? Minute by minute, for one-stop and two-stop journeys.</p>
+  </div>
+</section>
+
+<main>
+  <section class="sec">
+    <div class="sech"><h2>Flight analytics</h2><p id="anote">Loading...</p></div>
+    <div id="analytics"><div class="empty">Reading flights...</div></div>
+  </section>
+
+  <div class="layout">
+    <section>
+      <div class="sech"><h2>Journeys</h2><p>Choose where you fly from and to</p></div>
+      <div class="controls">
+        <label class="fld">From<select id="from"></select></label>
+        <button class="swap" id="swap" title="Swap" aria-label="Swap airports"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg></button>
+        <label class="fld">To<select id="to"></select></label>
+        <div class="seg" id="seg"></div>
+      </div>
+      <div id="attn"></div>
+      <div id="trips"><div class="empty">Loading journeys...</div></div>
+    </section>
+    <aside class="side">
+      <div class="panel"><h3>Latest flight updates</h3><div id="stream"></div></div>
+    </aside>
+  </div>
+
+  <div class="foot"><b>Independent prototype</b>, not an official Ethiopian Airlines product. Flights shown are simulated. Stage times are the prototype's assumptions (low, likely, high), and stand types the flight data does not give are assumed. The 40 bags per journey are generated; on a real ramp a busy day slows everything together, so real bad days could be worse.</div>
+</main>
+
+<script>
+function $(id){return document.getElementById(id)}
+function h(tag,attrs,kids){var e=document.createElement(tag),k,v;attrs=attrs||{};for(k in attrs){v=attrs[k];if(v==null)continue;if(k==="class")e.className=v;else if(k==="style")e.style.cssText=v;else if(k==="text")e.textContent=v;else if(k.slice(0,2)==="on")e.addEventListener(k.slice(2),v);else e.setAttribute(k,v)}
+  (kids||[]).forEach(function(c){if(c==null)return;e.appendChild(typeof c==="string"?document.createTextNode(c):c)});return e}
+var ARROW="\u2192",DOT="\u00b7",EAT="Africa/Addis_Ababa";
+var T=new Intl.DateTimeFormat("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:EAT});
+var TS=new Intl.DateTimeFormat("en-GB",{hour:"2-digit",minute:"2-digit",second:"2-digit",timeZone:EAT});
+var DT=new Intl.DateTimeFormat("en-GB",{weekday:"long",day:"numeric",month:"long",timeZone:EAT});
+function hm(m){return T.format(new Date(m*60000))}
+function get(u){return fetch(u).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})}
+var PLANE='<svg width="18" height="18" viewBox="0 0 24 24"><path fill="currentColor" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>';
+
+/* ---- clock: airport-board digits ---- */
+function clock(){var s=TS.format(new Date()),box=$("clock");box.textContent="";
+  s.split("").forEach(function(ch){box.appendChild(ch===":"?h("span",{class:"colon",text:":"}):h("span",{class:"tile",text:ch}))});
+  $("date").textContent=DT.format(new Date())}
+clock();setInterval(clock,1000);
+
+/* ---- helpers ---- */
+function lvl(c){if(c.verdict==="late"||c.p_miss>=0.25)return"bad";if(c.verdict==="tight"||c.p_miss>=0.05)return"warn";return"ok"}
+var LV={ok:"On track",warn:"Watch",bad:"At risk"},RANK={ok:0,warn:1,bad:2};
+function worst(t){var w="ok";t.connections.forEach(function(c){if(RANK[lvl(c)]>RANK[w])w=lvl(c)});return w}
+function maxp(t){return Math.max.apply(0,t.connections.map(function(c){return c.p_miss}))}
+function tkey(t){return t.legs.map(function(l){return l.flight_no}).join("-")}
+function dArr(l){return Math.round(l.arr-l.sched_arr)}
+function dDep(l){return Math.round(l.dep-l.sched_dep)}
+function plus(n){return (n>0?"+":"")+n}
+var S={from:"DAR",to:"",stops:0,open:{},seen:{},ev:{},last:"",airports:false,list:[]};
+
+/* ---- flight analytics (built from every flight that is part of a journey) ---- */
+function renderAnalytics(fl,cn){
+  var box=$("analytics");box.textContent="";
+  if(!fl.length){box.appendChild(h("div",{class:"empty",text:"Waiting for flights..."}));return}
+  var rows=fl.map(function(l){return{l:l,d:dArr(l),dd:dDep(l)}}),n=rows.length,sum=0,top=rows[0],late=0,on=0,depOn=0;
+  rows.forEach(function(r){sum+=r.d;if(r.d>top.d)top=r;if(r.d>15)late++;if(r.d<=5)on++;if(r.dd<=5)depOn++});
+  var avg=Math.round(sum/n),rate=Math.round(on/n*100);
+  $("anote").textContent=n+" flights in one-stop or two-stop journeys "+DOT+" refreshed "+TS.format(new Date());
+  var fig=function(v,l,s){return h("div",{class:"fig"},[h("div",{class:"n",text:v}),h("div",{class:"l",text:l}),h("div",{class:"s",text:s})])};
+  box.appendChild(h("div",{class:"board"},[
+    fig(String(n),"Flights analysed","across the network"),
+    fig(plus(avg)+" min","Average arrival delay","early flights count as minus"),
+    fig(plus(top.d)+" min","Longest delay",top.l.flight_no+"  "+top.l.origin+" "+ARROW+" "+top.l.dest),
+    fig(String(late),"Over 15 min late",Math.round(late/n*100)+"% of flights")]));
+  var p1=h("div",{class:"panel"},[h("h3",{text:"On-time arrivals"}),h("div",{class:"donutrow"},[
+    h("div",{class:"donut",style:"--p:"+rate},[h("b",{text:rate+"%"})]),
+    h("div",{class:"cap"},[h("b",{text:on+" of "+n}),document.createTextNode(" flights landed within 5 minutes of schedule."),h("br"),h("br"),h("b",{text:Math.round(depOn/n*100)+"%"}),document.createTextNode(" took off within 5 minutes of schedule.")])])]);
+  var B=[["On time or early",function(d){return d<=5}],["6 to 15 min late",function(d){return d>5&&d<=15}],["16 to 30 min late",function(d){return d>15&&d<=30}],["31 to 60 min late",function(d){return d>30&&d<=60}],["Over 60 min late",function(d){return d>60}]];
+  var counts=B.map(function(b){return rows.filter(function(r){return b[1](r.d)}).length}),mx=Math.max.apply(0,counts)||1;
+  var p2=h("div",{class:"panel"},[h("h3",{text:"How late are the flights?"})]);
+  B.forEach(function(b,i){p2.appendChild(h("div",{class:"hb"},[h("span",{text:b[0]}),h("div",{class:"t"},[h("i",{style:"width:"+counts[i]/mx*100+"%"})]),h("b",{text:String(counts[i])})]))});
+  var worstRows=rows.filter(function(r){return r.d>5}).sort(function(a,b){return b.d-a.d}).slice(0,5);
+  var p3=h("div",{class:"panel"},[h("h3",{text:"Most delayed flights"})]);
+  if(!worstRows.length)p3.appendChild(h("div",{class:"cap",text:"No flight is more than 5 minutes late."}));
+  worstRows.forEach(function(r,i){p3.appendChild(h("div",{class:"rk"},[h("span",{class:"no",text:String(i+1)}),h("span",{},[h("b",{text:r.l.flight_no}),document.createTextNode("  "+r.l.origin+" "+ARROW+" "+r.l.dest)]),h("span",{class:"m",text:plus(r.d)+" min"}),h("div",{class:"bar"},[h("i",{style:"width:"+r.d/worstRows[0].d*100+"%"})])]))});
+  box.appendChild(h("div",{class:"panels"},[p1,p2,p3]));
+  var cnt={ok:0,warn:0,bad:0},addS=0,addN=0,tight=null;
+  cn.forEach(function(c){cnt[lvl(c)]++;if(c.airport==="ADD"){addS+=c.spare;addN++}if(!tight||c.spare<tight.spare)tight=c});
+  var tot=cn.length||1,hl=h("div",{class:"health"},[h("h3",{style:"margin:0;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--green)",text:"Connection health"})]);
+  hl.appendChild(h("div",{class:"stack"},[h("i",{style:"width:"+cnt.ok/tot*100+"%;background:var(--green)"}),h("i",{style:"width:"+cnt.warn/tot*100+"%;background:var(--gold)"}),h("i",{style:"width:"+cnt.bad/tot*100+"%;background:var(--red)"})]));
+  hl.appendChild(h("div",{class:"legend"},[
+    h("span",{},[h("i",{style:"background:var(--green)"}),h("b",{text:cnt.ok+" "}),document.createTextNode("on track")]),
+    h("span",{},[h("i",{style:"background:var(--gold)"}),h("b",{text:cnt.warn+" "}),document.createTextNode("to watch")]),
+    h("span",{},[h("i",{style:"background:var(--red)"}),h("b",{text:cnt.bad+" "}),document.createTextNode("at risk")]),
+    addN?h("span",{},["Average spare time at ADD: ",h("b",{text:Math.round(addS/addN)+" min"})]):null,
+    tight?h("span",{},["Tightest: ",h("b",{text:tight.in_flight+" "+ARROW+" "+tight.out_flight+" at "+tight.airport+" ("+Math.round(tight.spare)+" min)"})]):null]));
+  box.appendChild(hl);
+}
+function loadAnalytics(){
+  if(!S.list.length)return;
+  Promise.all(S.list.map(function(a){return get("/api/trips?origin="+encodeURIComponent(a)).catch(function(){return[]})})).then(function(all){
+    var fl={},cn={};
+    all.forEach(function(ts){ts.forEach(function(t){t.legs.forEach(function(l){fl[l.flight_no]=l});t.connections.forEach(function(c){cn[c.in_flight+">"+c.out_flight]=c})})});
+    renderAnalytics(Object.keys(fl).map(function(k){return fl[k]}),Object.keys(cn).map(function(k){return cn[k]}));
+  });
+}
+
+/* ---- latest updates ---- */
+function updateStream(list){
+  var box=$("stream");box.textContent="";var first=Object.keys(S.ev).length===0;
+  list.forEach(function(e){
+    var isNew=S.ev[e.id]===undefined&&!first;S.ev[e.id]=1;
+    var detail=e.type==="SCHEDULE"?"Scheduled, departs "+hm(e.time):(e.delay_min===null||e.delay_min===undefined?"Times updated":"Now lands "+hm(e.time)+(e.delay_min>5?", "+e.delay_min+" min late":(e.delay_min<-5?", "+(-e.delay_min)+" min early":", on time")));
+    box.appendChild(h("div",{class:"upd"+(isNew?" new":"")},[h("span",{class:"tm",text:T.format(new Date(e.event_time))}),h("b",{text:e.flight_no+"  "+(e.origin||"?")+" "+ARROW+" "+(e.dest||"?")}),h("span",{class:"x",text:detail})]));
+  });
+  if(!list.length)box.appendChild(h("div",{class:"cap",text:"Waiting for the first updates..."}));
+}
+
+/* ---- journeys ---- */
+var RAMP=["#0a6b36","#2e8b57","#4fa371","#7bba97","#a9d2ba"],RAMPFG=["#fff","#fff","#fff","#10241a","#10241a"];
+function budget(c){
+  var avail=c.door-c.on_blocks,total=0;c.stages.forEach(function(s){total+=s.likely});
+  var scale=Math.max(avail,total),bar=h("div",{class:"bud"});
+  c.stages.forEach(function(s,i){var w=s.likely/scale*100;bar.appendChild(h("div",{class:"s",style:"width:"+w+"%;background:"+RAMP[i]+";color:"+RAMPFG[i],title:s.name+": about "+s.likely+" min",text:w>6?s.likely+"m":""}))});
+  if(total<avail){var sw=(avail-total)/scale*100;bar.appendChild(h("div",{class:"s sp",style:"width:"+sw+"%",title:"Spare time",text:sw>10?Math.round(avail-total)+"m spare":""}))}
+  else if(total>avail){bar.appendChild(h("div",{class:"ov",style:"left:"+(avail/scale*100)+"%;right:0"}))}
+  bar.appendChild(h("div",{class:"dr",style:"left:calc("+(avail/scale*100)+"% - 1px)"},[h("b",{text:"Door closes"})]));
+  var late=total>avail;
+  return h("div",{},[bar,h("div",{class:"axis"},[h("span",{text:"Plane on stand "+hm(c.on_blocks)}),h("span",{class:late?"r":"",text:late?"Bags finish "+Math.round(total-avail)+" min after the door closes":"Door closes "+hm(c.door)})])]);
+}
+function mins(v){v=Math.round(v);return h("td",{class:v<0?"neg":"",text:v+" min"})}
+function stageTable(c){
+  var tb=h("table",{class:"tbl"});
+  tb.appendChild(h("thead",{},[h("tr",{},["#","Stage","Takes","Clock","Left at start","Left at end"].map(function(x){return h("th",{text:x})}))]));
+  var body=h("tbody");
+  c.stages.forEach(function(s,i){body.appendChild(h("tr",{},[h("td",{text:String(i+1)}),h("td",{class:"wrap",text:s.name}),h("td",{},[document.createTextNode(s.likely+" min"),h("small",{text:s.low+" to "+s.high})]),h("td",{text:hm(s.start)+" - "+hm(s.end)}),mins(s.left_start),mins(s.left_end)]))});
+  tb.appendChild(body);return h("div",{class:"scroll"},[tb]);
+}
+function connection(c,key){
+  var L=lvl(c),spare=Math.round(c.spare),box=h("div",{class:"conn"});
+  box.appendChild(h("div",{class:"chead"},[h("h4",{text:"Connection at "+c.airport}),
+    h("span",{class:"st st-"+L,text:LV[L]+(spare<0?", misses by "+(-spare)+" min":", "+spare+" min spare")}),
+    h("p",{text:c.in_flight+" "+ARROW+" "+c.out_flight+"   "+DOT+"   "+Math.round(c.p_miss*100)+"% chance that one bag misses its flight"})]));
+  box.appendChild(h("div",{class:"facts"},[
+    h("div",{},[h("small",{text:"Plane on stand"}),h("b",{text:hm(c.on_blocks)})]),
+    h("div",{},[h("small",{text:"Cargo door closes"}),h("b",{text:hm(c.door)})]),
+    h("div",{},[h("small",{text:"Departure"}),h("b",{text:hm(c.departure)})]),
+    h("div",{},[h("small",{text:"Bags expected to miss"}),h("b",{text:c.expected_missed.toFixed(1)})])]));
+  box.appendChild(budget(c));
+  var list=h("div",{});list.hidden=!S.open[key];list.appendChild(stageTable(c));
+  var btn=h("button",{class:"toggle",text:S.open[key]?"Hide the stages":"Show every stage, minute by minute",onclick:function(){S.open[key]=!S.open[key];list.hidden=!S.open[key];btn.textContent=S.open[key]?"Hide the stages":"Show every stage, minute by minute"}});
+  box.appendChild(btn);box.appendChild(list);
+  if(c.assumed.length)box.appendChild(h("div",{class:"note",text:"Not in the flight data, so a contact stand is assumed for: "+c.assumed.join(", ")+"."}));
+  return box;
+}
+function flightsTable(t){
+  var tb=h("table",{class:"tbl"});
+  tb.appendChild(h("thead",{},[h("tr",{},["Flight","Route","Departs","Lands","Delay on arrival"].map(function(x){return h("th",{text:x})}))]));
+  var body=h("tbody");
+  t.legs.forEach(function(l){var d=dArr(l);body.appendChild(h("tr",{},[h("td",{text:l.flight_no}),h("td",{text:l.origin+" "+ARROW+" "+l.dest}),h("td",{text:hm(l.dep)}),h("td",{text:hm(l.arr)}),h("td",{class:d>=15?"long":"",text:d>5?"+"+d+" min late":(d<-5?(-d)+" min early":"On time")})]))});
+  tb.appendChild(body);return h("div",{class:"scroll"},[tb]);
+}
+function trip(t,i,fresh){
+  var L=worst(t),key=tkey(t),codes=t.route.split(" "+ARROW+" "),dest=codes[codes.length-1],p=maxp(t);
+  var card=h("article",{class:"pass"+(fresh?" reveal":""),id:"trip-"+key,style:fresh?"animation-delay:"+Math.min(i,5)*60+"ms":""});
+  var main=h("div",{class:"main"});
+  main.appendChild(h("div",{class:"ptop"},[h("span",{text:"Journey "+DOT+" "+(t.stops===1?"one stop":"two stops")}),h("span",{text:t.n_bags+" bags"})]));
+  var route=h("div",{class:"route"});
+  codes.forEach(function(code,j){if(j>0){var a=h("span",{class:"arrow"});a.innerHTML=PLANE;route.appendChild(a)}route.appendChild(h("span",{class:"code"+(code==="ADD"?" hub":""),text:code}))});
+  main.appendChild(route);main.appendChild(flightsTable(t));
+  t.connections.forEach(function(c,j){main.appendChild(connection(c,key+"#"+j))});
+  var bw=h("div",{class:"bagwrap"},[h("h5",{text:"One generated day: "+t.sample_reach_final+" of "+t.n_bags+" bags reach "+dest})]);
+  var bags=h("div",{class:"bags"});
+  t.bags.forEach(function(b){bags.appendChild(h("span",{class:"bag"+(b==="missed_1"?" m1":(b==="missed_2"?" m2":"")),title:b==="made"?"Made every connection":"Missed connection "+b.slice(-1)}))});
+  bw.appendChild(bags);
+  var f=h("div",{class:"funnel"}),reach=t.n_bags,rows=[["Bags checked in",reach]];
+  t.connections.forEach(function(c){reach-=c.expected_missed;rows.push(["Expected after "+c.airport,reach])});
+  rows.forEach(function(r){f.appendChild(h("div",{class:"fn"},[h("span",{text:r[0]}),h("div",{class:"t"},[h("i",{style:"width:"+r[1]/t.n_bags*100+"%"})]),h("b",{text:r[1].toFixed(1)})]))});
+  bw.appendChild(f);
+  bw.appendChild(h("div",{class:"key"},[h("span",{},[h("i",{style:"background:var(--green)"}),"made every connection"]),h("span",{},[h("i",{style:"background:var(--red)"}),"missed the first connection"]),t.stops===2?h("span",{},[h("i",{style:"background:var(--gold)"}),"missed the second"]):null]));
+  main.appendChild(bw);card.appendChild(main);
+  card.appendChild(h("div",{class:"stub"},[h("div",{},[h("div",{class:"slab",text:"Weakest connection"}),h("div",{class:"big st-"+L,text:Math.round(p*100)+"%"}),h("div",{class:"sub",text:"chance one bag misses"}),h("div",{class:"verdict st-"+L,text:LV[L]})]),
+    h("div",{},[h("div",{class:"slab",style:"margin-top:14px",text:"Bags reaching "+dest}),h("div",{class:"mid",text:t.expected_reach_final.toFixed(1)+" of "+t.n_bags})]),
+    h("div",{class:"barcode"},[h("i"),h("span",{text:codes.join("")})])]));
+  return card;
+}
+function renderTrips(all){
+  var list=all.filter(function(t){return !S.stops||t.stops===S.stops}).sort(function(a,b){return RANK[worst(b)]-RANK[worst(a)]||maxp(b)-maxp(a)});
+  var box=$("trips"),at=$("attn");box.textContent="";at.textContent="";
+  if(!list.length){box.appendChild(h("div",{class:"empty",text:"No one-stop or two-stop journeys between these airports yet. Pick another pair, or wait while more flights arrive."}));return}
+  var items=[];list.forEach(function(t){t.connections.forEach(function(c){var L=lvl(c);if(L!=="ok")items.push({t:t,c:c,L:L})})});
+  var nb=items.filter(function(x){return x.L==="bad"}).length,nw=items.length-nb,cls=nb?"":(nw?" warn":" ok");
+  var bar=h("div",{class:"attn"+cls},[h("b",{text:nb?nb+" connection"+(nb>1?"s":"")+" at risk right now":(nw?nw+" connection"+(nw>1?"s":"")+" to watch":"Every connection in view is on track")})]);
+  items.slice(0,5).forEach(function(x){bar.appendChild(h("a",{href:"#trip-"+tkey(x.t),text:x.t.route+" at "+x.c.airport+" ("+Math.round(x.c.p_miss*100)+"%)"}))});
+  at.appendChild(bar);
+  list.forEach(function(t,i){var k=tkey(t),fresh=!S.seen[k];S.seen[k]=1;box.appendChild(trip(t,i,fresh))});
+}
+
+/* ---- controls ---- */
+function fill(sel,list,any,keep){sel.textContent="";sel.appendChild(h("option",{value:"",text:any}));list.forEach(function(a){sel.appendChild(h("option",{value:a,text:a}))});sel.value=list.indexOf(keep)>=0?keep:""}
+function seg(){var c=$("seg");c.textContent="";[[0,"All journeys"],[1,"One stop"],[2,"Two stops"]].forEach(function(o){c.appendChild(h("button",{class:S.stops===o[0]?"on":"",text:o[1],onclick:function(){S.stops=o[0];seg();renderTrips(S.trips||[])}}))})}
+seg();
+$("from").addEventListener("change",function(){S.from=$("from").value;S.last="";refresh()});
+$("to").addEventListener("change",function(){S.to=$("to").value;S.last="";refresh()});
+$("swap").addEventListener("click",function(){var a=$("from").value,b=$("to").value;S.from=b;S.to=a;fill($("from"),S.list,"Any",S.from);fill($("to"),S.list,"Any",S.to);S.last="";refresh()});
+
+function refresh(){
+  var q="/api/trips?origin="+encodeURIComponent(S.from)+"&dest="+encodeURIComponent(S.to);
+  Promise.all([get("/api/recent"),get(q),S.airports?Promise.resolve(null):get("/api/airports")]).then(function(r){
+    updateStream(r[0]);
+    if(r[2]&&r[2].length){S.list=r[2];S.airports=true;if(S.list.indexOf(S.from)<0)S.from="";fill($("from"),S.list,"Any",S.from);fill($("to"),S.list,"Any",S.to);loadAnalytics()}
+    S.trips=r[1];$("upd").textContent="Live "+DOT+" "+TS.format(new Date());
+    var sig=JSON.stringify(S.trips);if(sig!==S.last){S.last=sig;renderTrips(S.trips)}
+  }).catch(function(){$("trips").textContent="";$("trips").appendChild(h("div",{class:"empty",text:"Cannot reach the server. Is demo.py still running?"}))});
+}
+refresh();setInterval(refresh,3000);setInterval(loadAnalytics,6000);
+</script>
+</body>
+</html>
