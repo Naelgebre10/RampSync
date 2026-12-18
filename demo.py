@@ -4,6 +4,7 @@
     python demo.py --fresh    delete old data first
 """
 import argparse
+import os
 import threading
 from pathlib import Path
 
@@ -24,6 +25,6 @@ if a.fresh:
 threading.Thread(target=feed_sim.run, args=(events,), kwargs={"interval": 2.0}, daemon=True).start()
 threading.Thread(target=etl.run, args=(events, db), kwargs={"poll": 1.0, "quiet": True}, daemon=True).start()
 try:
-    server.serve(db, a.port)
+    server.serve(db, int(os.environ.get('PORT', a.port)), '0.0.0.0' if os.environ.get('PORT') else '127.0.0.1')
 except KeyboardInterrupt:
     print("stopped")
