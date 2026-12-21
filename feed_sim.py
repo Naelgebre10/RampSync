@@ -79,7 +79,8 @@ def run(path, seed=1, rounds=0, interval=1.0, mess=True, day=None, run_id=None):
         h, m = hhmm.split(":")
         dep = base + timedelta(hours=int(h), minutes=int(m))
         arr = dep + timedelta(minutes=minutes)
-        flights[no] = {"dep": dep, "arr": arr, "delay": rng.triangular(-5, 40, 5)}
+        usual = rng.triangular(-5, 40, 5)
+        flights[no] = {"dep": dep, "arr": arr, "delay": usual, "base": usual}
         emit({"type": "SCHEDULE", "flight_no": no, "flight_date": day, "origin": origin, "dest": dest,
               "sched_dep": _iso(dep), "sched_arr": _iso(arr), "dep_stand": dep_stand, "arr_stand": arr_stand})
         if interval:
@@ -91,7 +92,7 @@ def run(path, seed=1, rounds=0, interval=1.0, mess=True, day=None, run_id=None):
             n += 1
             for no in rng.sample(sorted(flights), 4):
                 f = flights[no]
-                f["delay"] = max(-10, min(90, f["delay"] + rng.randint(-5, 12)))
+                f["delay"] = max(-10, min(90, f["base"] + 0.75 * (f["delay"] - f["base"]) + rng.uniform(-10, 12)))
                 d = timedelta(minutes=round(f["delay"]))
                 emit({"type": "ESTIMATE", "flight_no": no, "flight_date": day,
                       "est_dep": _iso(f["dep"] + d), "est_arr": _iso(f["arr"] + d)})

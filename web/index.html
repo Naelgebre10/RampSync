@@ -394,7 +394,17 @@ function refresh(){
     var sig=JSON.stringify(S.trips);if(sig!==S.last){S.last=sig;renderTrips(S.trips)}
   }).catch(function(){$("trips").textContent="";$("trips").appendChild(h("div",{class:"empty",text:"Cannot reach the server. Is demo.py still running?"}))});
 }
-refresh();setInterval(refresh,3000);setInterval(loadAnalytics,6000);
+function refresh(){
+  var q="/api/snapshot?origin="+encodeURIComponent(S.from)+"&dest="+encodeURIComponent(S.to);
+  get(q).then(function(r){
+    updateStream(r.recent);
+    if(r.airports.length&&!S.airports){S.list=r.airports;S.airports=true;if(S.list.indexOf(S.from)<0)S.from="";fill($("from"),S.list,"Any",S.from);fill($("to"),S.list,"Any",S.to)}
+    S.trips=r.trips;$("upd").textContent="Live "+DOT+" "+TS.format(new Date());
+    var sig=JSON.stringify(S.trips);if(sig!==S.last){S.last=sig;renderTrips(S.trips)}
+    var asig=JSON.stringify(r.analytics);if(asig!==S.asig){S.asig=asig;renderAnalytics(r.analytics.flights,r.analytics.connections)}
+  }).catch(function(){$("trips").textContent="";$("trips").appendChild(h("div",{class:"empty",text:"Cannot reach the server. Please reload in a moment."}))});
+}
+refresh();setInterval(refresh,5000);
 </script>
 </body>
 </html>

@@ -34,7 +34,7 @@ def load_flights(conn):
     return flights
 
 
-def build_itineraries(flights, origin=None, dest=None):
+def build_itineraries(flights, origin=None, dest=None, limit=MAX_TRIPS):
     """Every one-stop (2 flights) and two-stop (3 flights) trip that connects on the schedule."""
     by_origin = {}
     for f in flights:
@@ -59,7 +59,7 @@ def build_itineraries(flights, origin=None, dest=None):
                 if not dest or c["dest"] == dest:
                     trips.append([a, b, c])
     trips.sort(key=lambda t: t[-1]["t_sched_arr"] - t[0]["t_sched_dep"])
-    return trips[:MAX_TRIPS]
+    return trips if limit is None else trips[:limit]
 
 
 def analyse_connection(cfg, f_in, f_out):
@@ -141,3 +141,20 @@ def api_trips(conn, cfg, origin=None, dest=None):
 def api_airports(conn):
     rows = conn.execute("SELECT origin AS a FROM flights UNION SELECT dest FROM flights ORDER BY 1").fetchall()
     return [r[0] for r in rows]
+
+
+def api_analytics(conn, cfg):
+    """Every flight that is part of a journey, and every distinct connection, for the analytics panel."""
+    flights_by_no, conns = {}, {}
+    for legs in build_itineraries(load_flights(conn), limit=None):
+        for f in legs:
+            flights_by_no[f["flight_no"]] = {"flight_no": f["flight_no"], "origin": f["origin"], "dest": f["dest"],
+                                            "sched_dep": f["t_sched_dep"], "sched_arr": f["t_sched_arr"],
+                                            "dep": f["t_dep"], "arr": f["t_arr"]}
+        for i in range(len(legs) - 1):
+            key = (legs[i]["flight_no"], legs[i + 1]["flight_no"])
+            if key not in conns:
+                c = analyse_connection(cfg, legs[i], legs[i + 1])
+                del c["_rows"]
+                conns[key] = c
+    return {"flights": list(flights_by_no.values()), "connections": list(conns.values())}
